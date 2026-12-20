@@ -1,4 +1,6 @@
-// Clash Mi 覆写脚本 v6（2026-12-20）
+// Clash Mi 覆写脚本 v7（2026-12-20）
+// v7：修 App Store 登录无反应——补 cdn-apple.com 直连；苹果/支付域名强制国内 DNS 解析
+//     并排除 fake-ip，避免海外解析后直连海外 IP 连不上。
 // v6：新增秋风广告规则（AWAvenue，国内 App 开屏/广告 SDK），与小火箭配置对齐。
 // v5：苹果全家直连（修 App Store 登录被美国节点拦截）+ 支付域名直连置顶
 //     （抖音支付/支付宝/微信支付，照小火箭 laoda.conf v2），放在广告拦截前防误杀。
@@ -43,11 +45,19 @@ function main(config) {
     interval: 86400
   };
   // v5 置顶直连：苹果（App Store 登录/下载/iCloud）+ 支付，绝不能走美国节点
-  const pinnedDirect = ["apple.com","icloud.com","itunes.com","mzstatic.com","apple-dns.net",
+  const pinnedDirect = ["apple.com","icloud.com","itunes.com","mzstatic.com","apple-dns.net","cdn-apple.com",
     "douyinpay.com","ulpay.com","douyin.com","douyinec.com","bytedance.com","zjcdn.com",
     "alipay.com","alipayobjects.com","tenpay.com","wechatpay.com","unionpay.com"];
   const direct = ["taobao.com","tmall.com","jd.com","pinduoduo.com","yangkeduo.com","meituan.com","dianping.com","xiaohongshu.com","qq.com","wechat.com","toutiao.com","icbc.com.cn","ctrip.com","amap.com","baidu.com","deepseek.com","doubao.com","bilibili.com","163.com","126.com"];
   const proxy = ["instagram.com","facebook.com","openai.com","chatgpt.com","anthropic.com","claude.ai","muse.ai","meta.ai","spotify.com","duolingo.com","youtube.com","google.com","github.com","x.com","twitter.com","telegram.org"];
+  // v7 DNS：苹果/支付域名用国内 DNS 解析（阿里/腾讯 DoH），并排除 fake-ip
+  config.dns = config.dns || {};
+  config.dns["nameserver-policy"] = Object.assign({}, config.dns["nameserver-policy"]);
+  const cnDns = ["https://dns.alidns.com/dns-query", "https://doh.pub/dns-query"];
+  pinnedDirect.forEach(d => { config.dns["nameserver-policy"]["+." + d] = cnDns; });
+  const fakeIpFilter = new Set(config.dns["fake-ip-filter"] || []);
+  pinnedDirect.forEach(d => fakeIpFilter.add("+." + d));
+  config.dns["fake-ip-filter"] = Array.from(fakeIpFilter);
   config.tun = Object.assign({}, config.tun, {
     enable: true,
     "auto-route": true,
