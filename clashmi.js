@@ -1,4 +1,5 @@
-// Clash Mi 覆写脚本 v5（2026-12-19）
+// Clash Mi 覆写脚本 v6（2026-12-20）
+// v6：新增秋风广告规则（AWAvenue，国内 App 开屏/广告 SDK），与小火箭配置对齐。
 // v5：苹果全家直连（修 App Store 登录被美国节点拦截）+ 支付域名直连置顶
 //     （抖音支付/支付宝/微信支付，照小火箭 laoda.conf v2），放在广告拦截前防误杀。
 // 云端更新：https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/clashmi.js
@@ -33,6 +34,14 @@ function main(config) {
     path: "./ruleset/reject.txt",
     interval: 86400
   };
+  config["rule-providers"]["awa_ads"] = {
+    type: "http",
+    behavior: "domain",
+    format: "yaml",
+    url: "https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Clash.yaml",
+    path: "./ruleset/AWAvenue-Ads-Rule-Clash.yaml",
+    interval: 86400
+  };
   // v5 置顶直连：苹果（App Store 登录/下载/iCloud）+ 支付，绝不能走美国节点
   const pinnedDirect = ["apple.com","icloud.com","itunes.com","mzstatic.com","apple-dns.net",
     "douyinpay.com","ulpay.com","douyin.com","douyinec.com","bytedance.com","zjcdn.com",
@@ -51,6 +60,7 @@ function main(config) {
     ...pinnedDirect.map(d => "DOMAIN-SUFFIX," + d + ",DIRECT"),
     "GEOSITE,category-ads-all,REJECT",
     "RULE-SET,reject,REJECT",
+    "RULE-SET,awa_ads,REJECT",
     ...direct.map(d => "DOMAIN-SUFFIX," + d + ",DIRECT"),
     ...proxy.map(d => "DOMAIN-SUFFIX," + d + ",美国自动"),
     "GEOSITE,cn,DIRECT",
