@@ -1,4 +1,6 @@
-// Clash Mi 覆写脚本 v7（2026-12-20）
+// Clash Mi 覆写脚本 v8（2026-12-21）
+// v8：WhatsApp 固定走与老大相同的节点 🇺🇸|美国-进阶IEPL 02（进阶与 IEPL 之间无空格，
+//     照设备导出配置原样），避免美国自动组换节点触发 WhatsApp 安全拦截。
 // v7：修 App Store 登录无反应——补 cdn-apple.com 直连；苹果/支付域名强制国内 DNS 解析
 //     并排除 fake-ip，避免海外解析后直连海外 IP 连不上。
 // v6：新增秋风广告规则（AWAvenue，国内 App 开屏/广告 SDK），与小火箭配置对齐。
@@ -15,7 +17,13 @@ function main(config) {
     geoip: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geoip.dat",
     geosite: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@release/geosite.dat"
   });
-  config["proxy-groups"] = (config["proxy-groups"] || []).filter(g => g.name !== "美国自动");
+  config["proxy-groups"] = (config["proxy-groups"] || []).filter(g => g.name !== "美国自动" && g.name !== "WhatsApp固定");
+  config["proxy-groups"].unshift({
+    name: "WhatsApp固定",
+    type: "select",
+    "include-all": true,
+    filter: "美国-进阶IEPL 02"
+  });
   config["proxy-groups"].unshift({
     name: "美国自动",
     type: "url-test",
@@ -57,6 +65,7 @@ function main(config) {
   pinnedDirect.forEach(d => { config.dns["nameserver-policy"]["+." + d] = cnDns; });
   const fakeIpFilter = new Set(config.dns["fake-ip-filter"] || []);
   pinnedDirect.forEach(d => fakeIpFilter.add("+." + d));
+  ["whatsapp.com","whatsapp.net","wa.me"].forEach(d => fakeIpFilter.add("+." + d));
   config.dns["fake-ip-filter"] = Array.from(fakeIpFilter);
   config.tun = Object.assign({}, config.tun, {
     enable: true,
@@ -68,6 +77,9 @@ function main(config) {
     "GEOSITE,private,DIRECT",
     "GEOIP,private,DIRECT,no-resolve",
     ...pinnedDirect.map(d => "DOMAIN-SUFFIX," + d + ",DIRECT"),
+    "DOMAIN-SUFFIX,whatsapp.com,WhatsApp固定",
+    "DOMAIN-SUFFIX,whatsapp.net,WhatsApp固定",
+    "DOMAIN-SUFFIX,wa.me,WhatsApp固定",
     "GEOSITE,category-ads-all,REJECT",
     "RULE-SET,reject,REJECT",
     "RULE-SET,awa_ads,REJECT",
