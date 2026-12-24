@@ -1,13 +1,12 @@
-// Clash Mi 覆写脚本 v9.1（2026-12-24）
-// v9.1：基于 v9 最小修改，重点加固抖音直连稳定性与 DNS 解析兜底，修复 filter 潜在空匹配风险：
-//       1. 保留完整抖音/火山/西瓜/汽水直连域名，新增 bytegecko.com / bytedapm.com / bytednsdoc.com / douyinliving 等常用静态与监测域名（避免误走代理拖慢首帧）。
-//       2. 补齐 config.dns.nameserver 与 proxy-server-nameserver 兜底，避免只改 nameserver-policy 时出现回退异常。
-//       3. WhatsApp 固定组 filter 保持与导出节点一致（"美国-进阶IEPL 02"），可按实际节点名调整。
-// v9：修抖音卡——补全抖音视频/图片/API 域名直连（照小火箭 DouYin 规则集 + byteimg/zijieapi），置顶直连自动带国内 DNS + 排除 fake-ip。
-// v8（2026-12-21）：WhatsApp 固定走与老大相同的节点 🇺🇸|美国-进阶IEPL 02（进阶与 IEPL 之间无空格，照设备导出配置原样），避免美国自动组换节点触发 WhatsApp 安全拦截。
-// v7：修 App Store 登录无反应——补 cdn-apple.com 直连；苹果/支付域名强制国内 DNS 解析并排除 fake-ip。
-// v6：新增秋风广告规则（AWAvenue，国内 App 开屏/广告 SDK），与小火箭配置对齐。
-// v5：苹果全家直连（修 App Store 登录被美国节点拦截）+ 支付域名直连置顶（抖音支付/支付宝/微信支付），放在广告拦截前防误杀。
+// Clash Mi 覆写脚本 v9.2（2026-12-24）
+// v9.2：在 v9.1 基础上补全醒图/字节图像素材直连域名（xingtu/faceulv/ulike/ulikecam/ibytedtos/retouch），
+//       其余国内外自动分流、WhatsApp 固定组、DNS 兜底与去广告规则保持不变。
+// v9.1：基于 v9 最小修改，补全字节静态/监测域名（bytedapm/bytednsdoc/bytegecko）与 DNS nameserver 兜底。
+// v9：修抖音卡——补全抖音视频/图片/API 域名直连，置顶直连自动带国内 DNS + 排除 fake-ip。
+// v8（2026-12-21）：WhatsApp 固定走美国-进阶IEPL 02。
+// v7：修 App Store 登录无反应 + 苹果/支付域名强制国内 DNS 解析并排除 fake-ip。
+// v6：新增秋风广告规则（AWAvenue）。
+// v5：苹果全家直连 + 支付域名直连置顶。
 // 云端更新：https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/clashmi.js
 function main(config) {
   config.mode = "rule";
@@ -57,16 +56,17 @@ function main(config) {
     interval: 86400
   };
 
-  // v5/v9/v9.1 置顶直连：抖音全家 + 苹果（App Store 登录/下载/iCloud）+ 支付，绝不能走美国节点
+  // v5/v9.1/v9.2 置顶直连：抖音 + 醒图/字节图像素材 + 苹果 + 支付，绝不能走美国节点
   const douyinDirect = [
     "amemv.cn", "amemv.com", "amemv.net",
     "awemeughun.com", "awemeuglang.com", "awemeugsoul.com", "awemeugwave.com",
     "betastar.cn", "boxdouyin.com",
-    "bytedapm.com", "bytednsdoc.com", "bytegecko.com", "byteimg.com",
+    "bytedapm.com", "bytednsdoc.com", "bytegecko.com", "byteimg.com", "ibytedtos.com",
     "cookicut.com",
     "douyinact.com", "douyinact.net", "douyincdn.com", "douyinfe.com",
     "douyinliving.com", "douyinmusicpromotion.com", "douyinpic.com",
     "douyinstatic.com", "douyinvod.com", "duoshan.com",
+    "faceulv.com", "ulike.com", "ulikecam.com", "xingtu.com", "xingtu.cn", "retouch.com",
     "huoshan.com", "huoshancdn.com", "huoshangroup.com", "huoshanimg.com",
     "huoshanlive.com", "huoshanparty.com", "huoshanstatic.com", "huoshante8.com",
     "huoshanvideo.cn", "huoshanvideo.net", "huoshanvod.com",
