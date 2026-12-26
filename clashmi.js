@@ -1,4 +1,7 @@
-// Clash Mi 覆写脚本 v9.2（2026-12-24）
+// Clash Mi 覆写脚本 v9.3（2026-12-26）
+// v9.3：修抖音仍卡——补 default-nameserver/direct-nameserver 国内IP兜底、关DNS IPv6、
+//       sniffer嗅探TLS/QUIC（跳过APNs与loopback）、补漏字节域名（bytetos/volcengine/电商等）。
+//       经反重力核对字段与副作用。
 // v9.2：在 v9.1 基础上补全醒图/字节图像素材直连域名（xingtu/faceulv/ulike/ulikecam/ibytedtos/retouch），
 //       其余国内外自动分流、WhatsApp 固定组、DNS 兜底与去广告规则保持不变。
 // v9.1：基于 v9 最小修改，补全字节静态/监测域名（bytedapm/bytednsdoc/bytegecko）与 DNS nameserver 兜底。
@@ -81,7 +84,12 @@ function main(config) {
     "pstatp.com",
     "qishui.cn", "qishui.com", "qishui.com.cn", "qishuimusic.cn", "qishuimusic.com.cn",
     "snssdk.com", "supercachenet.com", "supercachenode.com", "ultracachenode.com",
-    "woaihuoshan.com", "zijieapi.com"
+    "woaihuoshan.com", "zijieapi.com",
+    "bytetos.com", "bytegoofy.com", "bytescm.com", "byteeffecttos.com",
+    "bytecdn.cn", "bytedance.net", "bytedns.net", "bdurl.net", "zijieurl.com",
+    "volcengine.com", "volccdn.com", "volces.com",
+    "jinritemai.com", "ecombdapi.com", "ecombdimg.com",
+    "ctobsnssdk.com", "tobsnssdk.com", "toutiaopic.com", "toutiaostatic.com", "toutiaovod.com"
   ];
   const pinnedDirect = [
     ...douyinDirect,
@@ -113,6 +121,29 @@ function main(config) {
   }
   config.dns["nameserver-policy"] = Object.assign({}, config.dns["nameserver-policy"]);
   pinnedDirect.forEach(d => { config.dns["nameserver-policy"]["+." + d] = cnDns; });
+
+  // v9.3 DNS：补 default-nameserver + direct-nameserver 兜底 + 关 AAAA
+  const cnDnsIp = ["223.5.5.5", "119.29.29.29"];
+  if (!config.dns["default-nameserver"] || config.dns["default-nameserver"].length === 0) {
+    config.dns["default-nameserver"] = cnDnsIp;
+  }
+  config.dns["direct-nameserver"] = cnDnsIp;
+  config.dns["direct-nameserver-follow-policy"] = true;
+  config.dns.ipv6 = false;
+
+  // v9.3 Sniffer：纯 IP 与 TLS/QUIC 嗅探，跳过 APNs 与 BariStore loopback
+  config.sniffer = Object.assign({}, config.sniffer, {
+    enable: true,
+    "force-dns-mapping": true,
+    "parse-pure-ip": true,
+    "override-destination": true,
+    sniff: {
+      TLS: { ports: [443, 8443] },
+      QUIC: { ports: [443, 8443] }
+    },
+    "skip-domain": ["+.push.apple.com", "Mijia Cloud", "dlg.io.mi.com"],
+    "skip-dst-address": ["10.7.0.1/32"]
+  });
 
   const fakeIpFilter = new Set(config.dns["fake-ip-filter"] || []);
   pinnedDirect.forEach(d => fakeIpFilter.add("+." + d));
