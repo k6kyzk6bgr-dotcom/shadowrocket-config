@@ -1,14 +1,13 @@
 # Loon 配置：现成底座 2253845067/Proxy-Config loon.lcf（Repcz 规则）+ 老大修改 2026-12-27
-# 改动：美国固定 fallback 顺序、广告拦截/防回弹开关、固定直连同步小火箭、去 SSID 场景组、去插件/MITM、去 gh-proxy
+# 改动：美国固定 fallback 顺序、广告拦截/防回弹开关、固定直连同步小火箭、去 SSID 场景组、无 MITM、回环插件自有仓库、去 gh-proxy
 # 订阅：导入后在 Loon 里添加自己的订阅（节点名需与美国组一致）
 
-# Loon 完整配置（含 6 个常用地区组 + 4 个场景应用组，连上 YUQI / Softbank Air6 CPE_5G / WiFi2 时均由 场景-* 组走 DIRECT）。
+# Loon 完整配置（6 个常用地区组 + Proxy/AI/流媒体/游戏下载/金融风控/广告拦截/防回弹）。
 # 如需精简版请用同目录的 loon-lite.lcf；导入与使用说明见 README。
 
 [General]
 # 回环（3.5.3 生效）：10.7.0.1 进 TUN，配合下方回环插件 reflect
 include-tun = 10.7.0.1/32
-dns-server = system
 # IPv6 解析模式：v4-only 仅用 IPv4，不查 AAAA 并拒绝 IPv6 连接，与其余四端关闭 IPv6 保持一致
 ip-mode = v4-only
 # IPv6 虚拟接口：off 同步关闭 IPv6 VIF（官方取值：off / auto / always），将来开启 IPv6 时与 ip-mode 一起改回
@@ -26,7 +25,7 @@ sni-sniffing = true
 # UDP相关
 disable-stun = true
 udp-fallback-mode = REJECT
-# 域名拦截行为（官方取值为大写：LOOPBACKIP / NOANSWER / NXDOMAIN；domain-reject-mode 取 DNS / Request）
+# 域名拦截行为（dns-reject-mode 取 LoopbackIP / NoAnswer / NXDomain；domain-reject-mode 取 DNS / Request）
 dns-reject-mode = LoopbackIP
 domain-reject-mode = DNS
 # Wi-Fi 访问：关闭表示不把代理共享给局域网其他设备；打开等于在本机开一个对外开放的代理端口
@@ -60,7 +59,6 @@ bypass-tun = 100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24
 
 [Remote Proxy]
 机场 = <订阅链接已脱敏，降级覆盖安装会保留，勿外传>
-# 本段留空：不单独下发节点列表，全部交给订阅
 
 [Remote Filter]
 USFixed = NodeSelect
@@ -77,7 +75,7 @@ SGNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|�
 # ── 通用主策略 ──
 Proxy = select,🇺🇸 美国,Auto,🇭🇰 香港,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,AllNodes,DIRECT,REJECT
 
-# ── 场景应用组（外出/非透明代理网络时生效；四个场景组均附带 AllNodes，可直接锁单个稳节点/低倍率节点）──
+# ── 应用组（均附带 AllNodes，可直接锁单个稳节点/低倍率节点）──
 🤖 AI = select,🇺🇸 美国,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,Proxy,AllNodes
 🎬 流媒体 = select,Proxy,🇭🇰 香港,🇺🇸 美国,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,DIRECT,AllNodes
 🎮 游戏下载 = select,Proxy,DIRECT,🇭🇰 香港,🇺🇸 美国,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,AllNodes
@@ -99,7 +97,6 @@ CN = select,DIRECT,Proxy,REJECT
 
 # ── WiFi 分流（透明代理路由器环境自动直连，交给路由器分流，避免双重代理）──
 # 有多个透明代理路由器 WiFi 时，在以下 5 行同步追加 "SSID"=DIRECT；普通 WiFi 无需列出（自动走 default）
-# 注：Loon 不支持策略组 hidden 属性，4 个 场景-* 组统一放在列表末尾保持首页清爽
 
 [Rule]
 # ── 老大固定直连/防回弹（同步小火箭 laoda.conf，置于远程规则前防误杀）──
@@ -199,13 +196,13 @@ DOMAIN-SUFFIX,diancan.xibeilangsaoma.com,CN
 # 写在这里就能在 ChinaDomain 之前纠正，与其他四端一致。
 DOMAIN-SUFFIX,ipify.org,Proxy
 # Apple 天气：AppleCN 规则集只列了 weather-data / weather-map / weatherkit，没有 apple.com 通配，
-# 不补这条 weather.apple.com 会落到 FINAL 走代理；weather-analytics-events 交给 WeatherKit 插件 DROP，
+# weather.apple.com 走 Proxy（无 WeatherKit 插件）
 # 这里不要写 CN，否则本地规则会盖掉插件的 REJECT-DROP。
 DOMAIN-SUFFIX,weather.apple.com,CN
 
 # ── Apple 推送 / iMessage / FaceTime 走代理 ──
 # 用途：iMessage、FaceTime 激活或收发异常时，把 APNs 相关域名与网段从「Apple 全量直连」里单独拎出来走代理。
-# 想无条件走代理就把下面的 场景分流 换成 Proxy；不需要时整段注释掉即可。
+# Apple 推送走 Proxy。
 # 注意：不要加 DOMAIN-SUFFIX,akadns.net 之类的「Akamai 调度域」规则。Loon 会按 CNAME 链匹配，
 #      而天气、App Store、系统更新、iTunes、Support 全都 CNAME 到 *.akadns.net，加进来会把这些流量
 #      一起拽到代理上（实测会直接导致 Apple Watch 天气、App Store 加载失败）。
@@ -250,7 +247,7 @@ https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/OneDrive.list, policy=
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/DownloadCDN_CN.list, policy=CN, tag=DownloadCDN_CN, enabled=true
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaDomain.list, policy=CN, tag=ChinaDomain, enabled=true
 
-# ── 场景应用与海外代理（连上 YUQI / Softbank Air6 CPE_5G / WiFi2 时均由 场景-* / 场景分流 走 DIRECT）──
+# ── 应用与海外代理 ──
 # ── AI ──
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/AI.list, policy=🤖 AI, tag=AI, enabled=true
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/OpenAI.list, policy=🤖 AI, tag=OpenAI, enabled=true
