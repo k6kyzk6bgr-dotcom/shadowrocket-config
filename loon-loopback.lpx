@@ -1,0 +1,14 @@
+#!name=回环（老大自用）
+#!desc=10.7.0.1 拉进 TUN 并反射回本机，供 BariStore/SideStore 续签。Loon 3.5.3 生效。
+#!author=laoda
+#!loon_version=3.5.3(1007)
+#!system=iOS
+#!type=normal
+
+[General]
+ipv6-vif = off
+include-tun = 10.7.0.1/32
+skip-proxy = 10.7.0.1, localhost, *.local
+
+[IP Rewrite]
+10.7.0.1 = reflect
