@@ -1,0 +1,311 @@
+# Loon 配置：现成底座 2253845067/Proxy-Config loon.lcf（Repcz 规则）+ 老大修改 2026-12-27
+# 改动：美国固定 fallback 顺序、广告拦截/防回弹开关、固定直连同步小火箭、去 SSID 场景组、去插件/MITM、去 gh-proxy
+# 订阅：导入后在 Loon 里添加自己的订阅（节点名需与美国组一致）
+
+# Loon 完整配置（含 6 个常用地区组 + 4 个场景应用组，连上 YUQI / Softbank Air6 CPE_5G / WiFi2 时均由 场景-* 组走 DIRECT）。
+# 如需精简版请用同目录的 loon-lite.lcf；导入与使用说明见 README。
+
+[General]
+# 回环（3.5.3 生效）：10.7.0.1 进 TUN，配合下方回环插件 reflect
+include-tun = 10.7.0.1/32
+dns-server = system
+# IPv6 解析模式：v4-only 仅用 IPv4，不查 AAAA 并拒绝 IPv6 连接，与其余四端关闭 IPv6 保持一致
+ip-mode = v4-only
+# IPv6 虚拟接口：off 同步关闭 IPv6 VIF（官方取值：off / auto / always），将来开启 IPv6 时与 ip-mode 一起改回
+ipv6-vif = off
+# 以下域名不走 Fake IP（Apple 推送、热点与局域网域名依赖真实 IP）
+# *.lan / *.local / *.arpa 必须保留真实 IP，否则本地设备（路由器、NAS、打印机）域名会被解析成 Fake IP
+real-ip = *.apple.com,*.icloud.com,*.lan,*.local,*.arpa
+# DNS 服务器：仅保留加密 DNS，避免系统 DNS 或明文 DNS 泄露查询域名
+# DoH 使用 IP 地址，避免依赖明文 DNS bootstrap。
+doh-server = https://223.5.5.5/dns-query,https://1.12.12.12/dns-query,https://223.6.6.6/dns-query
+# 劫持发往任意服务器 53 端口的明文 DNS 交给 Loon，防止应用绕过加密 DNS
+hijack-dns = *:53
+# SNI辅助规则匹配
+sni-sniffing = true
+# UDP相关
+disable-stun = true
+udp-fallback-mode = REJECT
+# 域名拦截行为（官方取值为大写：LOOPBACKIP / NOANSWER / NXDOMAIN；domain-reject-mode 取 DNS / Request）
+dns-reject-mode = LoopbackIP
+domain-reject-mode = DNS
+# Wi-Fi 访问：关闭表示不把代理共享给局域网其他设备；打开等于在本机开一个对外开放的代理端口
+allow-wifi-access = false
+# 共享时使用的本地端口（仅 allow-wifi-access = true 时生效）
+wifi-access-http-port = 1234
+wifi-access-socks5-port = 1235
+# 是否对局域网内其他设备的请求做 MITM：开了要在那些设备上装并信任证书，一般不需要
+mitm-on-wifi-access = false
+# 网络接口：auto 自动跟随当前主出口，切换有线/蜂窝/多网卡时不用手动指定
+interface-mode = auto
+# 测速超时 (s)
+test-timeout = 5
+# 策略组切换时关闭连接
+disconnect-on-policy-change = false
+# 代理测速 URL
+internet-test-url = http://connectivitycheck.platform.hicloud.com/generate_204
+proxy-test-url = https://www.gstatic.com/generate_204
+# 解析器（跟随 Sub-Store 最新 release）
+# 数据库：默认使用 Loon 内置的 GeoLite2，不指定第三方精简库；如需自定义可解除下面注释
+# geoip-url = https://gitlab.com/Loon0x00/loon_data/-/raw/main/geo/GeoLite2-Country.mmdb?inline=false
+# ipasn-url = https://gitlab.com/Loon0x00/loon_data/-/raw/main/geo/GeoLite2-ASN.mmdb?inline=false
+# 跳过某个域名或者 IP 段，这些目标主机将不会由 Loon Proxy 处理。
+skip-proxy = 192.168.0.0/16,10.0.0.0/8,172.16.0.0/12,localhost,*.local
+# 绕过路由
+bypass-tun = 100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,192.0.0.0/24,192.0.2.0/24,192.88.99.0/24,192.168.0.0/16,198.51.100.0/24,203.0.113.0/24,224.0.0.0/4,255.255.255.255/32
+
+[Proxy]
+# Tailscale 节点已移除（3.5.3 不支持，MCP 调试期遗留）
+# 本段留空：节点由订阅注入，策略组里用 AllNodes（[Remote Filter] 产出）统一引用
+
+[Remote Proxy]
+机场 = <订阅链接已脱敏，降级覆盖安装会保留，勿外传>
+# 本段留空：不单独下发节点列表，全部交给订阅
+
+[Remote Filter]
+USFixed = NodeSelect
+# USFixed 节点顺序（选择保存在 Loon 数据里，覆盖降级保留）：进阶IEPL 02 > 进阶中转 02 > 中转 01 > 中转 02 > 进阶中转 01 > IEPL 01 > IEPL 02 > 进阶IEPL 01
+AllNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*$"
+HKNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇭🇰|香港|深港|沪港|京港|广港|(?:^|[^a-z])(?:hk|hong\s?kong)(?:$|[^a-z])).*$"
+USNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇺🇸|美国|洛杉矶|圣何塞|西雅图|(?:^|[^a-z])(?:us|usa|united\s?states|america|los\s?angeles|san\s?jose)(?:$|[^a-z])).*$"
+JPNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇯🇵|日本|东京|大阪|(?:^|[^a-z])(?:jp|japan|tokyo|osaka)(?:$|[^a-z])).*$"
+TWNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇹🇼|台湾|臺灣|台北|(?:^|[^a-z])(?:tw|taiwan|taipei)(?:$|[^a-z])).*$"
+KRNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇰🇷|韩国|韓國|首尔|首爾|春川|(?:^|[^a-z])(?:kr|kor|korea|seoul)(?:$|[^a-z])).*$"
+SGNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇸🇬|新加坡|狮城|(?:^|[^a-z])(?:sg|singapore)(?:$|[^a-z])).*$"
+
+[Proxy Group]
+# ── 通用主策略 ──
+Proxy = select,🇺🇸 美国,Auto,🇭🇰 香港,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,AllNodes,DIRECT,REJECT
+
+# ── 场景应用组（外出/非透明代理网络时生效；四个场景组均附带 AllNodes，可直接锁单个稳节点/低倍率节点）──
+🤖 AI = select,🇺🇸 美国,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,Proxy,AllNodes
+🎬 流媒体 = select,Proxy,🇭🇰 香港,🇺🇸 美国,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,DIRECT,AllNodes
+🎮 游戏下载 = select,Proxy,DIRECT,🇭🇰 香港,🇺🇸 美国,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,AllNodes
+💰 金融风控 = select,🇺🇸 美国,🇭🇰 香港,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,Proxy,AllNodes
+
+# ── 自动测速与地区组（Auto 300s/50ms；地区组 1800s/150ms 大容差防频繁跳 IP）──
+Auto = url-test,AllNodes,interval = 300,tolerance = 50
+🇭🇰 香港 = url-test,HKNodes,interval = 1800,tolerance = 150
+🇺🇸 美国 = fallback,USFixed,interval = 600,max-timeout = 5000
+🇯🇵 日本 = url-test,JPNodes,interval = 1800,tolerance = 150
+🇨🇳 台湾 = url-test,TWNodes,interval = 1800,tolerance = 150
+🇰🇷 韩国 = url-test,KRNodes,interval = 1800,tolerance = 150
+🇸🇬 新加坡 = url-test,SGNodes,interval = 1800,tolerance = 150
+
+# ── CN ──
+CN = select,DIRECT,Proxy,REJECT
+广告拦截 = select,REJECT,DIRECT
+防回弹 = select,DIRECT,REJECT,REJECT-DROP
+
+# ── WiFi 分流（透明代理路由器环境自动直连，交给路由器分流，避免双重代理）──
+# 有多个透明代理路由器 WiFi 时，在以下 5 行同步追加 "SSID"=DIRECT；普通 WiFi 无需列出（自动走 default）
+# 注：Loon 不支持策略组 hidden 属性，4 个 场景-* 组统一放在列表末尾保持首页清爽
+
+[Rule]
+# ── 老大固定直连/防回弹（同步小火箭 laoda.conf，置于远程规则前防误杀）──
+IP-CIDR,10.7.0.1/32,DIRECT,no-resolve
+DOMAIN,gs-loc.apple.com,防回弹
+DOMAIN,gs-loc-cn.apple.com,防回弹
+DOMAIN-SUFFIX,ls.apple.com,防回弹
+DOMAIN-SUFFIX,alinkgram.com,DIRECT
+DOMAIN,developerservices2.apple.com,DIRECT
+DOMAIN,developerservices.apple.com,DIRECT
+DOMAIN-SUFFIX,sidestore.io,DIRECT
+DOMAIN-KEYWORD,anisette,DIRECT
+DOMAIN-SUFFIX,stikstore.app,DIRECT
+DOMAIN-SUFFIX,onrender.com,DIRECT
+DOMAIN-SUFFIX,ngrok-free.dev,DIRECT
+DOMAIN-SUFFIX,jkcoxson.com,DIRECT
+DOMAIN-SUFFIX,iloader.app,DIRECT
+DOMAIN-SUFFIX,douyinpay.com,DIRECT
+DOMAIN-SUFFIX,ulpay.com,DIRECT
+DOMAIN-SUFFIX,douyin.com,DIRECT
+DOMAIN-SUFFIX,douyinec.com,DIRECT
+DOMAIN-SUFFIX,bytedance.com,DIRECT
+DOMAIN-SUFFIX,zjcdn.com,DIRECT
+DOMAIN-SUFFIX,byteimg.com,DIRECT
+DOMAIN-SUFFIX,bytednsdoc.com,DIRECT
+DOMAIN-SUFFIX,bytegecko.com,DIRECT
+DOMAIN-SUFFIX,bytedapm.com,DIRECT
+DOMAIN-SUFFIX,ibytedtos.com,DIRECT
+DOMAIN-SUFFIX,zijieapi.com,DIRECT
+DOMAIN-SUFFIX,xingtu.com,DIRECT
+DOMAIN-SUFFIX,xingtu.cn,DIRECT
+DOMAIN-SUFFIX,faceulv.com,DIRECT
+DOMAIN-SUFFIX,ulike.com,DIRECT
+DOMAIN-SUFFIX,ulikecam.com,DIRECT
+DOMAIN-SUFFIX,retouch.com,DIRECT
+DOMAIN-SUFFIX,alipay.com,DIRECT
+DOMAIN-SUFFIX,alipayobjects.com,DIRECT
+DOMAIN-SUFFIX,tenpay.com,DIRECT
+DOMAIN-SUFFIX,mojang.com,DIRECT
+DOMAIN-SUFFIX,minecraft.net,DIRECT
+DOMAIN-SUFFIX,minecraftforge.net,DIRECT
+DOMAIN-SUFFIX,fabricmc.net,DIRECT
+DOMAIN-SUFFIX,minecraft-services.net,DIRECT
+DOMAIN-SUFFIX,minecraftservices.com,DIRECT
+DOMAIN,fp-it.fengkongcloud.com,DIRECT
+DOMAIN-SUFFIX,baidustatic.com,DIRECT
+DOMAIN-SUFFIX,yunjiasu.com,DIRECT
+DOMAIN,act.qq.com,DIRECT
+DOMAIN,policy.jd.com,DIRECT
+DOMAIN,img-x.jd.com,DIRECT
+DOMAIN,sdkinit.taobao.com,DIRECT
+DOMAIN-SUFFIX,kurogame.com,DIRECT
+DOMAIN-SUFFIX,kurogames.com,DIRECT
+DOMAIN-SUFFIX,kurobbs.com,DIRECT
+DOMAIN-SUFFIX,wutheringwaves.cn,DIRECT
+DOMAIN-SUFFIX,mingchao.com,DIRECT
+DOMAIN-SUFFIX,kurogame.xyz,DIRECT
+DOMAIN-SUFFIX,kurogame-service.com,DIRECT
+DOMAIN-SUFFIX,aki-game.com,DIRECT
+DOMAIN-SUFFIX,aki-game2.com,DIRECT
+DOMAIN-SUFFIX,tencent-gcloud.com,DIRECT
+DOMAIN-SUFFIX,timibase.com,DIRECT
+DOMAIN-SUFFIX,gcloudcs.com,DIRECT
+DOMAIN-SUFFIX,gcloudsdk.com,DIRECT
+DOMAIN-SUFFIX,gcloudsvcs.com,DIRECT
+DOMAIN-SUFFIX,mihoyo.com,DIRECT
+DOMAIN-SUFFIX,hoyoverse.com,DIRECT
+DOMAIN-SUFFIX,honkaistarrail.com,DIRECT
+DOMAIN-SUFFIX,yuanshen.com,DIRECT
+DOMAIN-SUFFIX,gcloudcstest.com,DIRECT
+DOMAIN-SUFFIX,gcloudcstestonly.com,DIRECT
+DOMAIN-SUFFIX,gclouddolphin.com,DIRECT
+DOMAIN-SUFFIX,hkgcloudcs.com,DIRECT
+DOMAIN-SUFFIX,nagcloudcs.com,DIRECT
+DOMAIN-SUFFIX,wegame.com,DIRECT
+DOMAIN-SUFFIX,wegame.com.cn,DIRECT
+DOMAIN-SUFFIX,wegameplus.com,DIRECT
+DOMAIN-SUFFIX,tencentstart.com,DIRECT
+DOMAIN-SUFFIX,mhystatic.com,DIRECT
+DOMAIN-SUFFIX,mihoyocg.com,DIRECT
+DOMAIN-SUFFIX,mihoyogift.com,DIRECT
+DOMAIN-SUFFIX,mihoyomall.com,DIRECT
+DOMAIN-SUFFIX,taptap.cn,DIRECT
+DOMAIN-SUFFIX,taptap.com,DIRECT
+DOMAIN-SUFFIX,taptapdada.com,DIRECT
+DOMAIN-SUFFIX,bilibiligame.cn,DIRECT
+DOMAIN-SUFFIX,bilibiligame.co,DIRECT
+DOMAIN-SUFFIX,bilibiligame.net,DIRECT
+DOMAIN-SUFFIX,wmsj.cn,DIRECT
+DOMAIN-SUFFIX,wmsjsteam.com,DIRECT
+
+# ── 强制走 CN ──
+DOMAIN-SUFFIX,report-online.sh.wxgateway.com,CN
+DOMAIN-SUFFIX,diancan.xibeilangsaoma.com,CN
+# IP 检测站：上游 ChinaDomain.list 收了 DOMAIN-SUFFIX,ipify.org，会命中 CN → DIRECT，
+# 而 api.ipify.org 直连会被拒（connection refused）。本地 [Rule] 优先于 [Remote Rule]，
+# 写在这里就能在 ChinaDomain 之前纠正，与其他四端一致。
+DOMAIN-SUFFIX,ipify.org,Proxy
+# Apple 天气：AppleCN 规则集只列了 weather-data / weather-map / weatherkit，没有 apple.com 通配，
+# 不补这条 weather.apple.com 会落到 FINAL 走代理；weather-analytics-events 交给 WeatherKit 插件 DROP，
+# 这里不要写 CN，否则本地规则会盖掉插件的 REJECT-DROP。
+DOMAIN-SUFFIX,weather.apple.com,CN
+
+# ── Apple 推送 / iMessage / FaceTime 走代理 ──
+# 用途：iMessage、FaceTime 激活或收发异常时，把 APNs 相关域名与网段从「Apple 全量直连」里单独拎出来走代理。
+# 想无条件走代理就把下面的 场景分流 换成 Proxy；不需要时整段注释掉即可。
+# 注意：不要加 DOMAIN-SUFFIX,akadns.net 之类的「Akamai 调度域」规则。Loon 会按 CNAME 链匹配，
+#      而天气、App Store、系统更新、iTunes、Support 全都 CNAME 到 *.akadns.net，加进来会把这些流量
+#      一起拽到代理上（实测会直接导致 Apple Watch 天气、App Store 加载失败）。
+DOMAIN,identity.apple.com,Proxy
+DOMAIN-SUFFIX,push.apple.com,Proxy
+# courier.push.apple.com 的 CNAME 终点，与 mihomo / egern / sing-box 的 AppleServers 规则集保持一致；
+# 只写这个精确子域，不要写成 akadns.net 通配
+DOMAIN-SUFFIX,push-apple.com.akadns.net,Proxy
+IP-CIDR,17.249.0.0/16,Proxy,no-resolve
+IP-CIDR,17.252.0.0/16,Proxy,no-resolve
+IP-CIDR,17.57.144.0/22,Proxy,no-resolve
+IP-CIDR,17.188.128.0/18,Proxy,no-resolve
+IP-CIDR,17.188.20.0/23,Proxy,no-resolve
+IP-CIDR6,2620:149:a44::/48,Proxy,no-resolve
+IP-CIDR6,2403:300:a42::/48,Proxy,no-resolve
+IP-CIDR6,2403:300:a51::/48,Proxy,no-resolve
+IP-CIDR6,2a01:b740:a42::/48,Proxy,no-resolve
+
+# ── 掐断 QUIC，让浏览器回落到 TCP（与 mihomo 配置一致）──
+AND,((PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+
+# 注意：不要在本地 [Rule] 写 GEOIP,CN——Loon 本地 [Rule] 优先于 [Remote Rule]，
+# 写在这里会让纯 IP 国内连接直接绕过 [Remote Rule] 里的 Reject / Ads_AWAvenue / Lan / Direct；
+# 国内 IP 兜底已由 [Remote Rule] 末尾的 ChinaASN / ChinaIP 承担。
+FINAL,Proxy
+
+[Remote Rule]
+# 全部来自 Repcz/Tool（分支 X）的 Loon 列表，上游每日自动重建
+# ── REJECT ──
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Reject.list, policy=广告拦截, tag=Reject, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Ads_AWAvenue.list, policy=广告拦截, tag=Ads_AWAvenue, enabled=true
+
+# ── DIRECT ──
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Lan.list, policy=DIRECT, tag=Lan, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Direct.list, policy=DIRECT, tag=Direct, enabled=true
+
+# ── CN ──
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/WeChat.list, policy=CN, tag=WeChat, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Bilibili.list, policy=CN, tag=Bilibili, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/AppleCN.list, policy=CN, tag=AppleCN, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/OneDrive.list, policy=CN, tag=OneDrive, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/DownloadCDN_CN.list, policy=CN, tag=DownloadCDN_CN, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaDomain.list, policy=CN, tag=ChinaDomain, enabled=true
+
+# ── 场景应用与海外代理（连上 YUQI / Softbank Air6 CPE_5G / WiFi2 时均由 场景-* / 场景分流 走 DIRECT）──
+# ── AI ──
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/AI.list, policy=🤖 AI, tag=AI, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/OpenAI.list, policy=🤖 AI, tag=OpenAI, enabled=true
+# ── 流媒体 ──
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/YouTube.list, policy=🎬 流媒体, tag=YouTube, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Netflix.list, policy=🎬 流媒体, tag=Netflix, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Disney.list, policy=🎬 流媒体, tag=Disney, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/HBO.list, policy=🎬 流媒体, tag=HBO, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/PrimeVideo.list, policy=🎬 流媒体, tag=PrimeVideo, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Emby.list, policy=🎬 流媒体, tag=Emby, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Spotify.list, policy=🎬 流媒体, tag=Spotify, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/TikTok.list, policy=🎬 流媒体, tag=TikTok, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Bahamut.list, policy=🎬 流媒体, tag=Bahamut, enabled=true
+# ── 游戏下载 ──
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Steam.list, policy=🎮 游戏下载, tag=Steam, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Epic.list, policy=🎮 游戏下载, tag=Epic, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/EA.list, policy=🎮 游戏下载, tag=EA, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Blizzard.list, policy=🎮 游戏下载, tag=Blizzard, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Nintendo.list, policy=🎮 游戏下载, tag=Nintendo, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Xbox.list, policy=🎮 游戏下载, tag=Xbox, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/UBI.list, policy=🎮 游戏下载, tag=UBI, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Game.list, policy=🎮 游戏下载, tag=Game, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/DownloadCDN_Global.list, policy=🎮 游戏下载, tag=DownloadCDN_Global, enabled=true
+# ── 金融风控 ──
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Crypto.list, policy=💰 金融风控, tag=Crypto, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/TronLink.list, policy=💰 金融风控, tag=TronLink, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/PayPal.list, policy=💰 金融风控, tag=PayPal, enabled=true
+# ── 通用代理 ──
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Telegram.list, policy=Proxy, tag=Telegram, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Twitter.list, policy=Proxy, tag=Twitter, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Facebook.list, policy=Proxy, tag=Facebook, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Instagram.list, policy=Proxy, tag=Instagram, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Reddit.list, policy=Proxy, tag=Reddit, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Google.list, policy=Proxy, tag=Google, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Github.list, policy=Proxy, tag=Github, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Microsoft.list, policy=Proxy, tag=Microsoft, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Cloudflare.list, policy=Proxy, tag=Cloudflare, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/AppleServers.list, policy=Proxy, tag=AppleServers, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Proxy.list, policy=Proxy, tag=Proxy, enabled=true
+
+# ── CN IP 兜底（置于海外规则之后，避免纯 IP 海外流量或未命中域名被提前截走）──
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaASN.list, policy=CN, tag=ChinaASN, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaIP.list, policy=CN, tag=ChinaIP, enabled=true
+
+[Host]
+# 每个透明代理路由器 WiFi 一行，IP 填各自路由器管理 IP
+# 官方写法是 ssid:名称 = server:IP，冒号后不留空格，否则 SSID 名可能带前导空格导致匹配不到
+
+[Rewrite]
+# 本段留空：不做 URL 改写，避免 MITM 范围扩大
+
+[Plugin]
+# 回环插件（IP Rewrite 必须在插件里声明，3.5.3 生效）
+https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/loon-loopback.lpx, enabled=true
+
+[Mitm]
+skip-server-cert-verify = false
+# 留空
