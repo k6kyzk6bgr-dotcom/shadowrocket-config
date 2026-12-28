@@ -3,7 +3,6 @@
   "identifier": "com.laoda.launchshield.source",
   "subtitle": "LaunchShield 正式版，指向官方 GitHub Release",
   "description": "LaunchShield 去开屏广告工具，IPA 来自官方仓库 soci-art/LaunchShield。",
-  "iconURL": "https://raw.githubusercontent.com/soci-art/LaunchShield/main/LaunchShield/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
   "apps": [
     {
       "name": "LaunchShield",
@@ -11,7 +10,6 @@
       "developerName": "soci-art",
       "subtitle": "去开屏广告",
       "localizedDescription": "找出各 App 缓存的开屏广告素材，备份后清零冻结，让开屏不再弹广告。",
-      "iconURL": "https://raw.githubusercontent.com/soci-art/LaunchShield/main/LaunchShield/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png",
       "tintColor": "1C1C1E",
       "category": "utilities",
       "versions": [
