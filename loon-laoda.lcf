@@ -101,6 +101,9 @@ CN = select,DIRECT,Proxy,REJECT
 [Rule]
 # ── 老大固定直连/防回弹（同步小火箭 laoda.conf，置于远程规则前防误杀）──
 IP-CIDR,10.7.0.1/32,DIRECT,no-resolve
+# 今日水印相机开屏广告（域名级拦截，免 MITM；2026-12-28）
+DOMAIN,api.sogaha.cn,广告拦截
+DOMAIN,api-access.pangolin-sdk-toutiao.com,广告拦截
 DOMAIN,gs-loc.apple.com,防回弹
 DOMAIN,gs-loc-cn.apple.com,防回弹
 DOMAIN-SUFFIX,ls.apple.com,防回弹
