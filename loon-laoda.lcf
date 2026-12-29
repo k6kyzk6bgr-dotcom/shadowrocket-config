@@ -40,7 +40,6 @@ disconnect-on-policy-change = true
 # 代理测速 URL
 internet-test-url = http://connectivitycheck.platform.hicloud.com/generate_204
 proxy-test-url = https://www.gstatic.com/generate_204
-# 解析器（跟随 Sub-Store 最新 release）
 # 数据库：默认使用 Loon 内置的 GeoLite2，不指定第三方精简库；如需自定义可解除下面注释
 # geoip-url = https://gitlab.com/Loon0x00/loon_data/-/raw/main/geo/GeoLite2-Country.mmdb?inline=false
 # ipasn-url = https://gitlab.com/Loon0x00/loon_data/-/raw/main/geo/GeoLite2-ASN.mmdb?inline=false
@@ -61,7 +60,6 @@ USFixed = NodeSelect
 # USFixed 节点顺序（选择保存在 Loon 数据里，覆盖降级保留）：进阶IEPL 02 > 进阶中转 02 > 中转 01 > 中转 02 > 进阶中转 01 > IEPL 01 > IEPL 02 > 进阶IEPL 01
 AllNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*$"
 HKNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇭🇰|香港|深港|沪港|京港|广港|(?:^|[^a-z])(?:hk|hong\s?kong)(?:$|[^a-z])).*$"
-USNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|USE|USED|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|\d+G)).*(?:🇺🇸|美国|洛杉矶|圣何塞|西雅图|(?:^|[^a-z])(?:us|usa|united\s?states|america|los\s?angeles|san\s?jose)(?:$|[^a-z])).*$"
 
 [Proxy Group]
 # ── 通用主策略 ──
@@ -203,10 +201,6 @@ IP-CIDR,17.252.0.0/16,Proxy,no-resolve
 IP-CIDR,17.57.144.0/22,Proxy,no-resolve
 IP-CIDR,17.188.128.0/18,Proxy,no-resolve
 IP-CIDR,17.188.20.0/23,Proxy,no-resolve
-IP-CIDR6,2620:149:a44::/48,Proxy,no-resolve
-IP-CIDR6,2403:300:a42::/48,Proxy,no-resolve
-IP-CIDR6,2403:300:a51::/48,Proxy,no-resolve
-IP-CIDR6,2a01:b740:a42::/48,Proxy,no-resolve
 
 # ── 掐断 QUIC，让浏览器回落到 TCP（与 mihomo 配置一致）──
 AND,((PROTOCOL,UDP),(DEST-PORT,443)),REJECT
