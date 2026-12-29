@@ -30,11 +30,7 @@ dns-reject-mode = LoopbackIP
 domain-reject-mode = DNS
 # Wi-Fi 访问：关闭表示不把代理共享给局域网其他设备；打开等于在本机开一个对外开放的代理端口
 allow-wifi-access = false
-# 共享时使用的本地端口（仅 allow-wifi-access = true 时生效）
-wifi-access-http-port = 1234
-wifi-access-socks5-port = 1235
 # 是否对局域网内其他设备的请求做 MITM：开了要在那些设备上装并信任证书，一般不需要
-mitm-on-wifi-access = false
 # 网络接口：auto 自动跟随当前主出口，切换有线/蜂窝/多网卡时不用手动指定
 interface-mode = auto
 # 测速超时 (s)
