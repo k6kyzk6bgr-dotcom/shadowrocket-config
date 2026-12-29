@@ -70,7 +70,7 @@ Proxy = select,🇺🇸 美国,Auto,🇭🇰 香港,AllNodes,DIRECT,REJECT
 🎬 流媒体 = select,Proxy,🇭🇰 香港,🇺🇸 美国,DIRECT,AllNodes
 💰 金融风控 = select,🇺🇸 美国,🇭🇰 香港,Proxy,AllNodes
 
-# ── 自动测速与地区组（Auto 1800s/150ms；地区组 1800s/150ms 大容差防频繁跳 IP）──
+# ── 自动测速与地区组（Auto 3600s/150ms；香港 3600s/150ms；美国 fallback 1800s）──
 Auto = url-test,AllNodes,interval = 3600,tolerance = 150
 🇭🇰 香港 = url-test,HKNodes,interval = 3600,tolerance = 150
 🇺🇸 美国 = fallback,USFixed,interval = 1800,max-timeout = 5000
