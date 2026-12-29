@@ -294,8 +294,6 @@ https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaIP.list, policy=C
 [Plugin]
 # 回环插件（IP Rewrite 必须在插件里声明，3.5.3 生效）
 https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/loon-loopback.lpx, enabled=true
-# YouTube 去广告（MITM 仅油管域名，2026-12-28）
-https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/loon-youtube.lpx, enabled=true
 
 [Mitm]
 skip-server-cert-verify = false
