@@ -1,4 +1,4 @@
-# 更新：2026-12-29 17:01（抖音视频域名直连）
+# 更新：2026-12-29 18:05（国内 App CDN 直连细化）
 # Loon 配置：现成底座 2253845067/Proxy-Config loon.lcf（Repcz 规则）+ 老大修改 2026-12-27
 # 改动：美国固定 fallback 顺序、广告拦截/防回弹开关、固定直连同步小火箭、去 SSID 场景组、无 MITM、回环插件自有仓库、去 gh-proxy
 # 订阅：导入后在 Loon 里添加自己的订阅（节点名需与美国组一致）
@@ -117,6 +117,16 @@ DOMAIN-SUFFIX,snssdk.com,DIRECT
 DOMAIN-SUFFIX,amemv.com,DIRECT
 DOMAIN-SUFFIX,byteimg.com,DIRECT
 DOMAIN-SUFFIX,pstatp.com,DIRECT
+DOMAIN-SUFFIX,hdslb.com,DIRECT
+DOMAIN-SUFFIX,alicdn.com,DIRECT
+DOMAIN-SUFFIX,360buyimg.com,DIRECT
+DOMAIN-SUFFIX,meituan.net,DIRECT
+DOMAIN-SUFFIX,xhscdn.com,DIRECT
+DOMAIN-SUFFIX,kuaishou.com,DIRECT
+DOMAIN-SUFFIX,126.net,DIRECT
+DOMAIN-SUFFIX,sinaimg.cn,DIRECT
+DOMAIN-SUFFIX,bdstatic.com,DIRECT
+DOMAIN-SUFFIX,zhihu.com,DIRECT
 DOMAIN-SUFFIX,xingtu.com,DIRECT
 DOMAIN-SUFFIX,xingtu.cn,DIRECT
 DOMAIN-SUFFIX,faceulv.com,DIRECT
