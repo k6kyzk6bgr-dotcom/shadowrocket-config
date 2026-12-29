@@ -81,8 +81,8 @@ Proxy = select,🇺🇸 美国,Auto,🇭🇰 香港,🇯🇵 日本,🇨🇳 台
 🎮 游戏下载 = select,Proxy,DIRECT,🇭🇰 香港,🇺🇸 美国,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,AllNodes
 💰 金融风控 = select,🇺🇸 美国,🇭🇰 香港,🇯🇵 日本,🇨🇳 台湾,🇰🇷 韩国,🇸🇬 新加坡,Proxy,AllNodes
 
-# ── 自动测速与地区组（Auto 300s/50ms；地区组 1800s/150ms 大容差防频繁跳 IP）──
-Auto = url-test,AllNodes,interval = 300,tolerance = 50
+# ── 自动测速与地区组（Auto 1800s/150ms；地区组 1800s/150ms 大容差防频繁跳 IP）──
+Auto = url-test,AllNodes,interval = 1800,tolerance = 150
 🇭🇰 香港 = url-test,HKNodes,interval = 1800,tolerance = 150
 🇺🇸 美国 = fallback,USFixed,interval = 1800,max-timeout = 5000
 🇯🇵 日本 = url-test,JPNodes,interval = 1800,tolerance = 150
@@ -199,7 +199,7 @@ DOMAIN-SUFFIX,diancan.xibeilangsaoma.com,CN
 # 写在这里就能在 ChinaDomain 之前纠正，与其他四端一致。
 DOMAIN-SUFFIX,ipify.org,Proxy
 # Apple 天气：AppleCN 规则集只列了 weather-data / weather-map / weatherkit，没有 apple.com 通配，
-# weather.apple.com 走 Proxy（无 WeatherKit 插件）
+# weather.apple.com 走 CN 直连（无 WeatherKit 插件）
 # 这里不要写 CN，否则本地规则会盖掉插件的 REJECT-DROP。
 DOMAIN-SUFFIX,weather.apple.com,CN
 
