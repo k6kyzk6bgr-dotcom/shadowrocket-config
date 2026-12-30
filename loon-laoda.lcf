@@ -1,4 +1,4 @@
-# 更新：2026-12-30 10:33（移除占位订阅行）
+# 更新：2026-12-30 10:35（GitHub raw 直连防更新缓存）
 # Loon 配置：现成底座 2253845067/Proxy-Config loon.lcf（Repcz 规则）+ 老大修改 2026-12-27
 # 改动：美国固定 fallback 顺序、广告拦截/防回弹开关、固定直连同步小火箭、去 SSID 场景组、无 MITM、回环插件自有仓库、去 gh-proxy
 # 订阅：导入后在 Loon 里添加自己的订阅（节点名需与美国组一致）
@@ -92,6 +92,7 @@ DOMAIN,gs-loc.apple.com,防回弹
 DOMAIN,gs-loc-cn.apple.com,防回弹
 DOMAIN-SUFFIX,ls.apple.com,防回弹
 DOMAIN-SUFFIX,alinkgram.com,DIRECT
+DOMAIN,raw.githubusercontent.com,DIRECT
 DOMAIN,developerservices2.apple.com,DIRECT
 DOMAIN,developerservices.apple.com,DIRECT
 DOMAIN-SUFFIX,sidestore.io,DIRECT
