@@ -1,4 +1,4 @@
-# 更新：2026-12-29 18:18（反重力审计全改：删Auto/QUIC改订阅/ChinaDomain后移）
+# 更新：2026-12-30 08:19（水印相机广告域名补拦）
 # Loon 配置：现成底座 2253845067/Proxy-Config loon.lcf（Repcz 规则）+ 老大修改 2026-12-27
 # 改动：美国固定 fallback 顺序、广告拦截/防回弹开关、固定直连同步小火箭、去 SSID 场景组、无 MITM、回环插件自有仓库、去 gh-proxy
 # 订阅：导入后在 Loon 里添加自己的订阅（节点名需与美国组一致）
@@ -85,6 +85,8 @@ IP-CIDR,10.7.0.1/32,DIRECT,no-resolve
 # 今日水印相机开屏广告（域名级拦截，免 MITM；2026-12-28）
 DOMAIN,api.sogaha.cn,广告拦截
 DOMAIN,api-access.pangolin-sdk-toutiao.com,广告拦截
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,广告拦截
+DOMAIN-SUFFIX,deepinstall.com,广告拦截
 DOMAIN,gs-loc.apple.com,防回弹
 DOMAIN,gs-loc-cn.apple.com,防回弹
 DOMAIN-SUFFIX,ls.apple.com,防回弹
