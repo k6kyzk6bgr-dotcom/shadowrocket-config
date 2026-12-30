@@ -5,7 +5,7 @@
 导入链接（小火箭 → 配置 → 从 URL 下载）：
 
 ```
-https://cdn.jsdelivr.net/gh/k6kyzk6bgr-dotcom/shadowrocket-config@main/laoda.conf
+https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/laoda.conf
 ```
 
 扫码导入：
@@ -21,7 +21,7 @@ https://cdn.jsdelivr.net/gh/k6kyzk6bgr-dotcom/shadowrocket-config@main/laoda.con
 导入链接（Clash Mi → 覆写脚本 → 从 URL 导入）：
 
 ```
-https://cdn.jsdelivr.net/gh/k6kyzk6bgr-dotcom/shadowrocket-config@main/clashmi.js
+https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/clashmi.js
 ```
 
 脚本内容：苹果全家直连（修 App Store 登录）、支付域名直连置顶、美国自动组、国内直连国外代理、续签回环。后续在 Clash Mi 覆写脚本里点更新即可。
@@ -31,13 +31,13 @@ https://cdn.jsdelivr.net/gh/k6kyzk6bgr-dotcom/shadowrocket-config@main/clashmi.j
 导入链接（Loon → 配置 → + → 从 URL 添加）：
 
 ```
-https://cdn.jsdelivr.net/gh/k6kyzk6bgr-dotcom/shadowrocket-config@main/loon-laoda.lcf
+https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/loon-laoda.lcf
 ```
 
 回环插件（配置已自带，单独备用）：
 
 ```
-https://cdn.jsdelivr.net/gh/k6kyzk6bgr-dotcom/shadowrocket-config@main/loon-loopback.lpx
+https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/loon-loopback.lpx
 ```
 
 配置内容：自动分流、美国组 8 节点 fallback 固定顺序、Spotify 钉美国组、域名级广告拦截、防回弹开关、续签回环（3.5.3 生效）。订阅需在 Loon 里单独添加，USFixed 筛选器首次导入后手动勾选 8 个美国节点。后续在 Loon 配置页点更新即可。
