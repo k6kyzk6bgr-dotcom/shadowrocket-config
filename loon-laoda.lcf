@@ -1,4 +1,4 @@
-# 更新：2026-12-30 12:06（Spotify插件自有仓库）
+# 更新：2026-12-30 12:16（Spotify单节点固定）
 # Loon 配置：现成底座 2253845067/Proxy-Config loon.lcf（Repcz 规则）+ 老大修改 2026-12-27
 # 改动：美国固定 fallback 顺序、广告拦截/防回弹开关、固定直连同步小火箭、去 SSID 场景组、无 MITM、回环插件自有仓库、去 gh-proxy
 # 订阅：导入后在 Loon 里添加自己的订阅（节点名需与美国组一致）
@@ -56,6 +56,7 @@ bypass-tun = 10.0.0.0/8,100.64.0.0/10,127.0.0.0/8,169.254.0.0/16,172.16.0.0/12,1
 
 [Remote Filter]
 USFixed = NodeSelect
+SpotifyPin = NodeSelect
 # USFixed 节点顺序（选择保存在 Loon 数据里，覆盖降级保留）：进阶IEPL 02 > 进阶中转 02 > 中转 01 > 中转 02 > 进阶中转 01 > IEPL 01 > IEPL 02 > 进阶IEPL 01
 AllNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|(?:^|[^a-z])used?(?:$|[^a-z])|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|(?:\d+\.\d+G|\d+(?:\.\d+)?[MGTP]B)(?:$|[^a-z]))).*$"
 HKNodes = NameRegex, FilterKey = "(?i)^(?!.*(?:群|邀请|返利|循环|官网|客服|网站|网址|获取|订阅|流量|剩余流量|到期|机场|下次|版本|官址|备用|过期|已用|联系|邮箱|工单|贩卖|通知|倒卖|防止|国内|地址|频道|无法|说明|使用|提示|特别|访问|支持|教程|关注|更新|作者|加入|超时|收藏|福利|失联|(?:^|[^a-z])used?(?:$|[^a-z])|TOTAL|EXPIRE|EMAIL|Panel|Channel|Author|Traffic|\d{4}-\d{2}-\d{2}|(?:\d+\.\d+G|\d+(?:\.\d+)?[MGTP]B)(?:$|[^a-z]))).*(?:🇭🇰|香港|深港|沪港|京港|广港|(?:^|[^a-z])(?:hk|hong\s?kong)(?:$|[^a-z])).*$"
@@ -68,6 +69,7 @@ Proxy = select,🇺🇸 美国,🇭🇰 香港,AllNodes,DIRECT,REJECT
 🤖 AI = select,🇺🇸 美国,Proxy,AllNodes
 🎬 流媒体 = select,Proxy,🇭🇰 香港,🇺🇸 美国,DIRECT,AllNodes
 💰 金融风控 = select,🇺🇸 美国,🇭🇰 香港,Proxy,AllNodes
+🎵 Spotify = select,SpotifyPin
 
 🇭🇰 香港 = url-test,HKNodes,interval = 3600,tolerance = 150
 🇺🇸 美国 = fallback,USFixed,interval = 1800,max-timeout = 5000
@@ -244,7 +246,7 @@ https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/AI.list, policy=🤖 A
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/OpenAI.list, policy=🤖 AI, tag=OpenAI, enabled=true
 # ── 流媒体 ──
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/YouTube.list, policy=🎬 流媒体, tag=YouTube, enabled=true
-https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Spotify.list, policy=🇺🇸 美国, tag=Spotify, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Spotify.list, policy=🎵 Spotify, tag=Spotify, enabled=true
 # ── 金融风控 ──
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/PayPal.list, policy=💰 金融风控, tag=PayPal, enabled=true
 # ── 通用代理 ──
