@@ -1,4 +1,4 @@
-# 更新：2026-12-30 12:16（Spotify单节点固定）
+# 更新：2027-01-01 21:00（测速间隔拉长省电）
 # Loon 配置：现成底座 2253845067/Proxy-Config loon.lcf（Repcz 规则）+ 老大修改 2026-12-27
 # 改动：美国固定 fallback 顺序、广告拦截/防回弹开关、固定直连同步小火箭、去 SSID 场景组、无 MITM、回环插件自有仓库、去 gh-proxy
 # 订阅：导入后在 Loon 里添加自己的订阅（节点名需与美国组一致）
@@ -71,8 +71,8 @@ Proxy = select,🇺🇸 美国,🇭🇰 香港,AllNodes,DIRECT,REJECT
 💰 金融风控 = select,🇺🇸 美国,🇭🇰 香港,Proxy,AllNodes
 🎵 Spotify = select,SpotifyPin
 
-🇭🇰 香港 = url-test,HKNodes,interval = 3600,tolerance = 150
-🇺🇸 美国 = fallback,USFixed,interval = 1800,max-timeout = 5000
+🇭🇰 香港 = url-test,HKNodes,interval = 7200,tolerance = 150
+🇺🇸 美国 = fallback,USFixed,interval = 3600,max-timeout = 5000
 
 # ── CN ──
 CN = select,DIRECT,Proxy,REJECT
@@ -273,6 +273,7 @@ https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaIP.list, policy=C
 # 回环插件（IP Rewrite 必须在插件里声明，3.5.3 生效）
 https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/loon-loopback.lpx, enabled=true
 https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/loon-spotify.lpx, enabled=true
+https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/loon-hongguo.lpx, enabled=true
 
 [Mitm]
 skip-server-cert-verify = false
