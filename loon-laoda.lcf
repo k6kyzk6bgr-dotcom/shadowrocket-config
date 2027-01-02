@@ -1,4 +1,4 @@
-# 更新：2027-01-02 13:32（BariStore远程端点走Tailscale节点）
+# 更新：2027-01-02 13:36（GT端点进TUN走Tailscale）
 # Loon 配置：现成底座 2253845067/Proxy-Config loon.lcf（Repcz 规则）+ 老大修改 2026-12-27
 # 改动：美国固定 fallback 顺序、广告拦截/防回弹开关、固定直连同步小火箭、去 SSID 场景组、MITM仅Spotify、回环插件自有仓库、去 gh-proxy
 # 订阅：导入后在 Loon 里添加自己的订阅（节点名需与美国组一致）
@@ -8,7 +8,7 @@
 
 [General]
 # 回环（3.5.3 生效）：10.7.0.1 进 TUN，配合下方回环插件 reflect
-include-tun = 10.7.0.1/32
+include-tun = 10.7.0.1/32,100.120.212.58/32
 # IPv6 解析模式：v4-only 仅用 IPv4，不查 AAAA 并拒绝 IPv6 连接，与其余四端关闭 IPv6 保持一致
 ip-mode = v4-only
 # IPv6 虚拟接口：off 同步关闭 IPv6 VIF（官方取值：off / auto / always），将来开启 IPv6 时与 ip-mode 一起改回
@@ -83,6 +83,7 @@ CN = select,DIRECT,Proxy,REJECT
 [Rule]
 # ── 老大固定直连/防回弹（同步小火箭 laoda.conf，置于远程规则前防误杀）──
 IP-CIDR,10.7.0.1/32,Tailscale,no-resolve
+IP-CIDR,100.120.212.58/32,Tailscale,no-resolve
 # 今日水印相机开屏广告（域名级拦截，免 MITM；2026-12-28）
 DOMAIN,api.sogaha.cn,广告拦截
 DOMAIN,api-access.pangolin-sdk-toutiao.com,广告拦截
