@@ -1,6 +1,6 @@
-# 更新：2027-01-02 16:12（反重力方案A精简）
+# 更新：2027-01-02 16:15（删10.7残留）
 # Loon 配置：现成底座 2253845067/Proxy-Config loon.lcf（Repcz 规则）+ 老大修改 2026-12-27
-# 改动：美国固定 fallback 顺序、广告拦截/防回弹开关、固定直连同步小火箭、去 SSID 场景组、MITM仅Spotify、回环插件自有仓库、去 gh-proxy
+# 改动：美国固定 fallback 顺序、广告拦截/防回弹开关、固定直连同步小火箭、去 SSID 场景组、MITM仅Spotify、远程端点、去 gh-proxy
 # 订阅：导入后在 Loon 里添加自己的订阅（节点名需与美国组一致）
 
 # Loon 精简配置（美国固定 fallback + 香港 + Proxy/AI/流媒体/金融风控/广告拦截/防回弹，MITM仅Spotify）。
@@ -82,7 +82,6 @@ CN = select,DIRECT,Proxy,REJECT
 
 [Rule]
 # ── 老大固定直连/防回弹（同步小火箭 laoda.conf，置于远程规则前防误杀）──
-IP-CIDR,10.7.0.1/32,Tailscale,no-resolve
 IP-CIDR,100.120.212.58/32,Tailscale,no-resolve
 # 今日水印相机开屏广告（域名级拦截，免 MITM；2026-12-28）
 DOMAIN,api.sogaha.cn,广告拦截
