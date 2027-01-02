@@ -1,4 +1,4 @@
-# 更新：2027-01-02 13:36（GT端点进TUN走Tailscale）
+# 更新：2027-01-02 14:19（删除回环插件，改远程端点）
 # Loon 配置：现成底座 2253845067/Proxy-Config loon.lcf（Repcz 规则）+ 老大修改 2026-12-27
 # 改动：美国固定 fallback 顺序、广告拦截/防回弹开关、固定直连同步小火箭、去 SSID 场景组、MITM仅Spotify、回环插件自有仓库、去 gh-proxy
 # 订阅：导入后在 Loon 里添加自己的订阅（节点名需与美国组一致）
@@ -7,8 +7,8 @@
 # 如需精简版请用同目录的 loon-lite.lcf；导入与使用说明见 README。
 
 [General]
-# 回环（3.5.3 生效）：10.7.0.1 进 TUN，配合下方回环插件 reflect
-include-tun = 10.7.0.1/32,100.120.212.58/32
+# Tailscale 远程端点进 TUN
+include-tun = 100.120.212.58/32
 # IPv6 解析模式：v4-only 仅用 IPv4，不查 AAAA 并拒绝 IPv6 连接，与其余四端关闭 IPv6 保持一致
 ip-mode = v4-only
 # IPv6 虚拟接口：off 同步关闭 IPv6 VIF（官方取值：off / auto / always），将来开启 IPv6 时与 ip-mode 一起改回
@@ -270,8 +270,6 @@ https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaIP.list, policy=C
 # 本段留空：不做 URL 改写，避免 MITM 范围扩大
 
 [Plugin]
-# 回环插件（IP Rewrite 必须在插件里声明，3.5.3 生效）
-https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/loon-loopback.lpx, enabled=true
 https://raw.githubusercontent.com/k6kyzk6bgr-dotcom/shadowrocket-config/main/loon-spotify.lpx, enabled=true
 
 [Mitm]
