@@ -1,4 +1,4 @@
-# 更新：2027-01-02 14:19（删除回环插件，改远程端点）
+# 更新：2027-01-02 16:12（反重力方案A精简）
 # Loon 配置：现成底座 2253845067/Proxy-Config loon.lcf（Repcz 规则）+ 老大修改 2026-12-27
 # 改动：美国固定 fallback 顺序、广告拦截/防回弹开关、固定直连同步小火箭、去 SSID 场景组、MITM仅Spotify、回环插件自有仓库、去 gh-proxy
 # 订阅：导入后在 Loon 里添加自己的订阅（节点名需与美国组一致）
@@ -222,16 +222,26 @@ IP-CIDR,17.188.20.0/23,Proxy,no-resolve
 # 注意：不要在本地 [Rule] 写 GEOIP,CN——Loon 本地 [Rule] 优先于 [Remote Rule]，
 # 写在这里会让纯 IP 国内连接直接绕过 [Remote Rule] 里的 Reject / Ads_AWAvenue / Lan / Direct；
 # 国内 IP 兜底已由 [Remote Rule] 末尾的 ChinaASN / ChinaIP 承担。
+# 局域网/保留段（替代 Lan.list，补 no-resolve）
+DOMAIN-SUFFIX,home,DIRECT
+DOMAIN-SUFFIX,lan,DIRECT
+DOMAIN-SUFFIX,local,DIRECT
+IP-CIDR,0.0.0.0/8,DIRECT,no-resolve
+IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+IP-CIDR,100.64.0.0/10,DIRECT,no-resolve
+IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+IP-CIDR,224.0.0.0/4,DIRECT,no-resolve
 FINAL,Proxy
 
 [Remote Rule]
 # 全部来自 Repcz/Tool（分支 X）的 Loon 列表，上游每日自动重建
 # ── REJECT ──
-https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Reject.list, policy=广告拦截, tag=Reject, enabled=true
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Ads_AWAvenue.list, policy=广告拦截, tag=Ads_AWAvenue, enabled=true
 
 # ── DIRECT ──
-https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Lan.list, policy=DIRECT, tag=Lan, enabled=true
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Direct.list, policy=DIRECT, tag=Direct, enabled=true
 
 # ── CN ──
@@ -256,11 +266,10 @@ https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Github.list, policy=Pr
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Microsoft.list, policy=Proxy, tag=Microsoft, enabled=true
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Cloudflare.list, policy=Proxy, tag=Cloudflare, enabled=true
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/AppleServers.list, policy=Proxy, tag=AppleServers, enabled=true
-https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/Proxy.list, policy=Proxy, tag=Proxy, enabled=true
+https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ProxyGFW.list, policy=Proxy, tag=ProxyGFW, enabled=true
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaDomain.list, policy=CN, tag=ChinaDomain, enabled=true
 
 # ── CN IP 兜底（置于海外规则之后，避免纯 IP 海外流量或未命中域名被提前截走）──
-https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaASN.list, policy=CN, tag=ChinaASN, enabled=true
 https://raw.githubusercontent.com/Repcz/Tool/X/Loon/Rules/ChinaIP.list, policy=CN, tag=ChinaIP, enabled=true
 
 [Host]
